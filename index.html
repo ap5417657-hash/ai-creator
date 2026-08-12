@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Creator — AI Image Generator</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #09090f;
+  color: white;
+}
+
+header {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6%;
+  border-bottom: 1px solid #242432;
+  background: #0c0c14;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.logo span {
+  color: #8b5cf6;
+}
+
+nav a {
+  color: #aaa;
+  text-decoration: none;
+  margin-left: 25px;
+}
+
+nav a:hover {
+  color: white;
+}
+
+.hero {
+  text-align: center;
+  padding: 55px 20px 30px;
+}
+
+.hero h1 {
+  font-size: clamp(36px, 6vw, 64px);
+  margin-bottom: 15px;
+}
+
+.hero h1 span {
+  color: #9b6cff;
+}
+
+.hero p {
+  color: #aaa;
+  font-size: 18px;
+}
+
+.generator {
+  width: min(900px, 92%);
+  margin: 30px auto;
+  background: #11111b;
+  border: 1px solid #29293a;
+  border-radius: 22px;
+  padding: 25px;
+}
+
+label {
+  display: block;
+  margin: 15px 0 8px;
+  color: #ddd;
+  font-weight: 600;
+}
+
+textarea,
+select {
+  width: 100%;
+  background: #09090f;
+  color: white;
+  border: 1px solid #303044;
+  border-radius: 12px;
+  padding: 15px;
+  outline: none;
+}
+
+textarea {
+  min-height: 130px;
+  resize: vertical;
+  font-size: 16px;
+}
+
+textarea:focus,
+select:focus {
+  border-color: #8b5cf6;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.generate {
+  width: 100%;
+  margin-top: 22px;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #7c3aed, #a855f7);
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.generate:hover {
+  opacity: .9;
+}
+
+.generate:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.usage {
+  text-align: center;
+  color: #aaa;
+  margin-top: 15px;
+}
+
+.pricing {
+  width: min(1000px, 92%);
+  margin: 70px auto;
+}
+
+.pricing h2 {
+  text-align: center;
+  font-size: 34px;
+  margin-bottom: 30px;
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.plan {
+  background: #11111b;
+  border: 1px solid #29293a;
+  border-radius: 18px;
+  padding: 25px;
+  text-align: center;
+}
+
+.plan.pro {
+  border-color: #8b5cf6;
+  transform: translateY(-8px);
+}
+
+.plan h3 {
+  font-size: 23px;
+}
+
+.price {
+  font-size: 34px;
+  font-weight: 800;
+  margin: 15px 0;
+}
+
+.plan p {
+  color: #aaa;
+  margin-bottom: 20px;
+}
+
+.plan button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  background: #8b5cf6;
+  color: white;
+  font-weight: bold;
+}
+
+.gallery {
+  width: min(1100px, 92%);
+  margin: 70px auto;
+}
+
+.gallery h2 {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.images {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.card {
+  background: #11111b;
+  border: 1px solid #29293a;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.card img {
+  width: 100%;
+  display: block;
+}
+
+.card button {
+  width: 100%;
+  padding: 12px;
+  background: #181824;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.empty {
+  text-align: center;
+  color: #666;
+  padding: 50px;
+  border: 1px dashed #333;
+  border-radius: 15px;
+}
+
+footer {
+  text-align: center;
+  padding: 35px;
+  border-top: 1px solid #242432;
+  color: #777;
+}
+
+@media(max-width: 700px) {
+  .options,
+  .plans,
+  .images {
+    grid-template-columns: 1fr;
+  }
+
+  .plan.pro {
+    transform: none;
+  }
+
+  nav {
+    display: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">AI <span>Creator</span></div>
+
+  <nav>
+    <a href="#generator">Generator</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#gallery">Gallery</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Create <span>Anything</span> With AI</h1>
+  <p>Turn your imagination into stunning images in seconds.</p>
+</section>
+
+<section class="generator" id="generator">
+
+  <label for="prompt">Describe your image</label>
+
+  <textarea id="prompt"
+    placeholder="Example: A futuristic Indian city at sunset, cinematic lighting, ultra realistic..."></textarea>
+
+  <div class="options">
+
+    <div>
+      <label for="style">Style</label>
+      <select id="style">
+        <option>Realistic</option>
+        <option>Anime</option>
+        <option>3D Render</option>
+        <option>Fantasy</option>
+        <option>Cinematic</option>
+        <option>Digital Art</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="ratio">Aspect Ratio</label>
+      <select id="ratio">
+        <option value="1:1">1:1 Square</option>
+        <option value="16:9">16:9 Landscape</option>
+        <option value="9:16">9:16 Portrait</option>
+      </select>
+    </div>
+
+  </div>
+
+  <button class="generate" id="generateBtn" onclick="generateImage()">
+    ✨ Generate Image
+  </button>
+
+  <div class="usage">
+    Free Plan — <span id="remaining">10</span> images remaining
+  </div>
+
+</section>
+
+<section class="gallery" id="gallery">
+  <h2>Your Creations</h2>
+
+  <div class="images" id="images">
+    <div class="empty" id="empty">
+      Your generated images will appear here.
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+
+  <h2>Choose Your Plan</h2>
+
+  <div class="plans">
+
+    <div class="plan">
+      <h3>Free</h3>
+      <div class="price">₹0</div>
+      <p>10 images / month</p>
+      <button onclick="selectPlan('Free')">Current Plan</button>
+    </div>
+
+    <div class="plan pro">
+      <h3>Pro ⭐</h3>
+      <div class="price">₹99</div>
+      <p>250 images / month</p>
+      <button onclick="selectPlan('Pro')">Upgrade to Pro</button>
+    </div>
+
+    <div class="plan">
+      <h3>Premium 👑</h3>
+      <div class="price">₹199</div>
+      <p>550 images / month</p>
+      <button onclick="selectPlan('Premium')">Upgrade to Premium</button>
+    </div>
+
+  </div>
+
+</section>
+
+<footer>
+  © 2026 AI Creator — Create without limits.
+</footer>
+
+<script>
+
+let remaining = 10;
+
+function generateImage() {
+
+  const prompt = document.getElementById("prompt").value.trim();
+  const style = document.getElementById("style").value;
+  const ratio = document.getElementById("ratio").value;
+  const button = document.getElementById("generateBtn");
+
+  if (!prompt) {
+    alert("Please describe the image you want to create.");
+    return;
+  }
+
+  if (remaining <= 0) {
+    alert("You have used all your free images. Upgrade your plan to continue.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "✨ Creating...";
+
+  /*
+    DEMO IMAGE
+
+    This uses a public placeholder service only to demonstrate
+    the website UI.
+
+    Later this function will call your real AI image-generation
+    backend/API.
+  */
+
+  setTimeout(() => {
+
+    const seed = Math.floor(Math.random() * 1000000);
+
+    let width = 1024;
+    let height = 1024;
+
+    if (ratio === "16:9") {
+      width = 1280;
+      height = 720;
+    }
+
+    if (ratio === "9:16") {
+      width = 720;
+      height = 1280;
+    }
+
+    const imageURL =
+      `https://picsum.photos/seed/${seed}/${width}/${height}`;
+
+    addImage(imageURL, prompt, style);
+
+    remaining--;
+
+    document.getElementById("remaining").textContent = remaining;
+
+    button.disabled = false;
+    button.textContent = "✨ Generate Image";
+
+  }, 1500);
+}
+
+function addImage(url, prompt, style) {
+
+  const container = document.getElementById("images");
+  const empty = document.getElementById("empty");
+
+  if (empty) {
+    empty.remove();
+  }
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  card.innerHTML = `
+    <img src="${url}" alt="AI Generated Image">
+
+    <button onclick="downloadImage('${url}')">
+      ⬇ Download
+    </button>
+  `;
+
+  container.prepend(card);
+}
+
+function downloadImage(url) {
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "ai-creator-image.jpg";
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+function selectPlan(plan) {
+
+  if (plan === "Free") {
+    alert("You are already using the Free plan.");
+    return;
+  }
+
+  alert(
+    plan +
+    " subscription selected.\n\nPayment gateway will be connected in the next step."
+  );
+}
+
+</script>
+
+</body>
+  </html>
